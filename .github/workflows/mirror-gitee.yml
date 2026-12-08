@@ -1,14 +1,16 @@
 name: mirror-to-gitee
 
 on:
-  schedule:
-    # UTC 23:30 = 北京时间 07:30，晚于源仓库每天 06:30 的测速更新
-    - cron: '30 23 * * *'
+  # 测速工作流 update 跑完后自动同步到 Gitee
+  workflow_run:
+    workflows: ["update"]
+    types: [completed]
   workflow_dispatch:
 
 jobs:
   mirror:
     runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     timeout-minutes: 15
     steps:
       - name: Mirror source repository to Gitee

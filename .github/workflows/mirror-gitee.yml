@@ -1,0 +1,23 @@
+name: mirror-to-gitee
+
+on:
+  schedule:
+    # UTC 23:30 = 北京时间 07:30，晚于源仓库每天 06:30 的测速更新
+    - cron: '30 23 * * *'
+  workflow_dispatch:
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Mirror source repository to Gitee
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+        run: |
+          set -e
+          SRC=https://github.com/takeheartt/my-iptv.git
+          DST=https://ciscobug:${GITEE_TOKEN}@gitee.com/ciscobug/my-iptv.git
+          git clone --mirror "$SRC" source-mirror
+          cd source-mirror
+          git push --mirror "$DST"

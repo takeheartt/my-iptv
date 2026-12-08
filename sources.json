@@ -1,13 +1,46 @@
 {
   "comment": "添加源：在 lists 里加一项 {\"name\": \"名字\", \"url\": \"M3U或TXT地址\", \"kind\": \"own\"}；单个直播流加到 own_streams：{\"name\": \"频道名\", \"url\": \"直播地址\", \"group\": \"分组\"}。保存后会自动重新检测。也可以直接告诉 Muse 帮你加。",
   "lists": [
-    {"name": "best-fan", "url": "https://cdn.jsdelivr.net/gh/best-fan/iptv-sources@main/cn_all.m3u8", "kind": "public"},
-    {"name": "vbskycn", "url": "https://live.zbds.top/tv/iptv4.m3u", "kind": "public"},
-    {"name": "hujingguang", "url": "https://cdn.jsdelivr.net/gh/hujingguang/ChinaIPTV@master/cnTV_AutoUpdate.m3u8", "kind": "public"},
-    {"name": "iptv-org 中国区", "url": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/cn.m3u", "kind": "public"},
-    {"name": "fanmingming IPv6", "url": "https://live.fanmingming.cn/tv/m3u/ipv6.m3u", "kind": "public"},
-    {"name": "XU-Boqing", "url": "https://cdn.jsdelivr.net/gh/XU-Boqing/iptv-dedup@main/live_lite_dedup.m3u", "kind": "public"},
-    {"name": "Iptv-api", "url": "https://takeheartt.github.io/iptv-api/result.m3u", "kind": "own"}
+    {
+      "name": "best-fan",
+      "url": "https://cdn.jsdelivr.net/gh/best-fan/iptv-sources@main/cn_all.m3u8",
+      "kind": "public"
+    },
+    {
+      "name": "vbskycn",
+      "url": "https://live.zbds.top/tv/iptv4.m3u",
+      "kind": "public"
+    },
+    {
+      "name": "hujingguang",
+      "url": "https://cdn.jsdelivr.net/gh/hujingguang/ChinaIPTV@master/cnTV_AutoUpdate.m3u8",
+      "kind": "public"
+    },
+    {
+      "name": "iptv-org 中国区",
+      "url": "https://cdn.jsdelivr.net/gh/iptv-org/iptv@gh-pages/countries/cn.m3u",
+      "kind": "public"
+    },
+    {
+      "name": "fanmingming IPv6",
+      "url": "https://live.fanmingming.cn/tv/m3u/ipv6.m3u",
+      "kind": "public"
+    },
+    {
+      "name": "XU-Boqing",
+      "url": "https://cdn.jsdelivr.net/gh/XU-Boqing/iptv-dedup@main/live_lite_dedup.m3u",
+      "kind": "public"
+    },
+    {
+      "name": "Kimentanm APTV",
+      "url": "https://cdn.jsdelivr.net/gh/Kimentanm/aptv@master/m3u/iptv.m3u",
+      "kind": "public"
+    },
+    {
+      "name": "Iptv-api",
+      "url": "https://takeheartt.github.io/iptv-api/result.m3u",
+      "kind": "own"
+    }
   ],
   "own_streams": []
 }

@@ -295,7 +295,15 @@ def rank(ch):
     return (-(ch.get("speed") or 0), ch.get("latency") or 99999)
 
 
-def build_best(channels):
+def stamp_entry(stamp, candidates):
+    """像 iptv-api 那样：第一条是「🕘️更新时间」分组，频道名就是更新时间，地址用一条能播的线路。"""
+    if not candidates:
+        return ""
+    c = candidates[0]
+    return extinf(dict(c, logo=c.get("logo", "")), "🕘️更新时间", stamp)
+
+
+def build_best(channels, stamp=""):
     """整合测速源：所有列表合并，同一频道按测速排序取前 3 条。返回 (m3u, ok-only m3u, 频道摘要)。"""
     ok, unk, seen_url = {}, {}, set()
     for ch in channels:
@@ -319,7 +327,13 @@ def build_best(channels):
         summary.append({"name": k, "group": groups[k], "lines": len(ok[k]),
                         "best_speed": lines[0].get("speed"), "best_latency": lines[0].get("latency"),
                         "resolution": next((c.get("resolution") for c in lines if c.get("resolution")), "")})
-    ok_only = header() + "".join(body)
+    first = []
+    if keys:
+        k0 = "CCTV1" if "CCTV1" in ok else keys[0]
+        l0 = sorted(ok[k0], key=rank)[0]
+        logo0 = next((c["logo"] for c in ok[k0] if c.get("logo")), "")
+        first = [dict(l0, logo=logo0, name=k0)]
+    ok_only = header() + (stamp_entry(stamp, first) if stamp else "") + "".join(body)
     tail = []
     for k in sorted(unk, key=sort_key):
         if k in ok:
@@ -376,6 +390,7 @@ def main():
     for u in uniq:
         results.setdefault(u, {"status": "unknown", "note": "本次未来得及检测"})
 
+    stamp = datetime.now(CST).strftime("%Y-%m-%d %H:%M:%S")
     all_channels, status_lists = [], []
     for l in lists:
         counts = {"ok": 0, "unknown": 0, "dead": 0}
@@ -387,20 +402,21 @@ def main():
             chs.append(c)
         all_channels.extend(chs)
         keep = [c for c in chs if c["status"] != "dead"]
-        body = header() + "".join(extinf(c, c.get("group") or group_of(norm_name(c["name"]))) for c in keep)
+        okc = [c for c in keep if c["status"] == "ok"]
+        body = header() + stamp_entry(stamp, okc) + "".join(extinf(c, c.get("group") or group_of(norm_name(c["name"]))) for c in keep)
         write(os.path.join(OUT, l["slug"] + ".m3u"), body)
         status_lists.append({"name": l["name"], "slug": l["slug"], "url": l["url"], "kind": l["kind"],
                              "error": l["error"], "total": len(chs), "counts": counts,
                              "streams": [{k: c.get(k) for k in ("name", "url", "status", "speed", "latency", "resolution", "note")
                                           if c.get(k) not in (None, "")} for c in chs]})
 
-    best, ok_only, summary, n_unk = build_best(all_channels)
+    best, ok_only, summary, n_unk = build_best(all_channels, stamp)
     write(os.path.join(OUT, "best.m3u"), best)
     write(os.path.join(OUT, "ok-only.m3u"), ok_only)
     n_ok = len(summary)
 
     status = {
-        "updated": datetime.now(CST).strftime("%Y-%m-%d %H:%M:%S"),
+        "updated": stamp,
         "timezone": "Asia/Shanghai",
         "seconds": int(time.time() - start),
         "unique_streams": len(uniq),

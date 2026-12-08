@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的 IPTV 订阅</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--text:#1d1f23;--muted:#6b7280;--border:#e3e5e9;--accent:#2563eb;--ok:#16a34a;--unk:#d97706;--dead:#dc2626}
+@media (prefers-color-scheme:dark){:root{--bg:#111316;--card:#1b1e23;--text:#e8eaed;--muted:#9aa0a6;--border:#2d3138;--accent:#60a5fa;--ok:#4ade80;--unk:#fbbf24;--dead:#f87171}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0}
+h2{font-size:16px;margin:22px 0 8px}
+.muted{color:var(--muted);font-size:13px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0}
+.title{font-weight:600;word-break:break-all}
+.url{font-size:12px;color:var(--muted);word-break:break-all;margin:2px 0 8px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer}
+button.primary{border-color:var(--accent);color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.reason{font-size:12px;color:var(--muted);margin-top:6px}
+.counts{display:flex;gap:12px;font-size:13px;margin:6px 0}
+.ok{color:var(--ok)}.unk{color:var(--unk)}.dead{color:var(--dead)}
+.err{color:var(--dead);font-size:13px}
+details{margin-top:8px}summary{cursor:pointer;font-size:13px;color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+td{padding:4px 2px;border-top:1px solid var(--border);vertical-align:top;word-break:break-all}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<main>
+<h1>我的 IPTV 订阅</h1>
+<div class="muted" id="meta">正在读取检测结果…</div>
+
+<h2>整合测速源（每天更新）</h2>
+<div class="muted">把下面几个源合并、逐条测速，每个频道只留最快的 3 条线路，失效的已剔除。速度是在 GitHub 海外服务器上测的，只代表海外网速，不代表你家里的网络。</div>
+<div id="best"></div>
+
+<h2>其他订阅地址</h2>
+<div class="muted">国内建议用「代理链接」（jsDelivr 镜像）。把地址填进 VsTV / 云影空蒙的订阅里。</div>
+<div id="subs"></div>
+
+<h2>各个源的检测结果</h2>
+<div class="muted">可播 = 第一段视频数据能下载；未验证 = 海外测不通（可能只限国内网络，没删）；失效 = 404/域名不存在等，已剔除。</div>
+<div id="lists"></div>
+</main>
+<div id="toast"></div>
+<script>
+var USER="takeheartt",REPO="my-iptv",BR="main";
+function raw(f){return "https://raw.githubusercontent.com/"+USER+"/"+REPO+"/"+BR+"/output/"+f}
+function cdn(f){return "https://cdn.jsdelivr.net/gh/"+USER+"/"+REPO+"@"+BR+"/output/"+f}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function toast(t){var e=document.getElementById("toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove("show")},1600)}
+function copy(t){
+  function done(){toast("已复制")}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,function(){fallback(t);done()})}else{fallback(t);done()}
+}
+function fallback(t){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(a)}
+// 只有文件真的在 GitHub 仓库里，jsDelivr 才有镜像
+function proxyOf(u){
+  var m;
+  if(/^https:\/\/cdn\.jsdelivr\.net\/gh\//.test(u))return {url:u};
+  if(m=u.match(/^https:\/\/raw\.githubusercontent\.com\/([^\/]+)\/([^\/]+)\/(?:refs\/heads\/)?([^\/]+)\/(.+)$/))return {url:"https://cdn.jsdelivr.net/gh/"+m[1]+"/"+m[2]+"@"+m[3]+"/"+m[4]};
+  if(m=u.match(/^https:\/\/github\.com\/([^\/]+)\/([^\/]+)\/(?:blob|raw)\/([^\/]+)\/(.+)$/))return {url:"https://cdn.jsdelivr.net/gh/"+m[1]+"/"+m[2]+"@"+m[3]+"/"+m[4]};
+  if(/\.github\.io\//.test(u))return {reason:"结果文件没有提交到 Git 仓库，jsDelivr 没有镜像"};
+  return {reason:"不是 GitHub 仓库里的文件，没有镜像"};
+}
+function btns(orig,proxy,reason){
+  var h='<div class="btns"><button data-c="'+esc(orig)+'">原始链接</button>';
+  if(proxy)h+='<button class="primary" data-c="'+esc(proxy)+'">代理链接</button></div>';
+  else h+='<button disabled title="'+esc(reason)+'" aria-label="代理链接（无）：'+esc(reason)+'">代理链接（无）</button></div><div class="reason">没有代理链接：'+esc(reason)+'</div>';
+  return h;
+}
+document.addEventListener("click",function(e){var b=e.target.closest("button[data-c]");if(b)copy(b.getAttribute("data-c"))});
+function subCard(title,file,desc){
+  return '<div class="card"><div class="title">'+esc(title)+'</div><div class="url">'+esc(desc)+'</div>'+btns(raw(file),cdn(file))+'</div>';
+}
+function speedTxt(v){if(v==null)return "";return v>=1024?(v/1024).toFixed(1)+" MB/s":v+" KB/s"}
+function bestCard(st){
+  var b=st.best||[],h='<div class="card"><div class="title">整合测速源</div><div class="url">'+b.length+' 个频道测速通过（分组：央视 / 卫视 / 地方 / 其他）'+(st.unverified_channels?'，另有 '+st.unverified_channels+' 个频道海外测不通，放在最后的「未验证(海外测不通)」分组':'')+'</div>'+btns(raw("best.m3u"),cdn("best.m3u"));
+  if(b.length){
+    h+='<details><summary>查看每个频道的最快速度</summary><table><tr><td>频道</td><td>分组</td><td>最快速度</td><td>可用线路</td></tr>';
+    b.forEach(function(x){h+='<tr><td>'+esc(x.name)+'</td><td>'+esc(x.group)+'</td><td class="ok">'+esc(speedTxt(x.best_speed))+(x.resolution?' · '+esc(x.resolution):'')+'</td><td>'+esc(x.lines)+'</td></tr>'});
+    h+='</table></details>';
+  }
+  return h+'</div>';
+}
+function render(st){
+  var t=st.totals||{};
+  document.getElementById("meta").innerHTML="最后更新："+esc(st.updated)+"（北京时间） · 整合后 "+esc(st.merged_channels)+" 个可播频道 · 共检测 "+esc(st.unique_streams)+' 条线路：<span class="ok">可播 '+(t.ok||0)+'</span> / <span class="unk">未验证 '+(t.unknown||0)+'</span> / <span class="dead">失效 '+(t.dead||0)+"</span>";
+  document.getElementById("best").innerHTML=bestCard(st);
+  var s=subCard("只要测速通过的","ok-only.m3u","和整合测速源一样，但不含「未验证(海外测不通)」分组");
+  (st.lists||[]).forEach(function(l){s+=subCard("单个列表："+l.name,l.slug+".m3u","这个源去掉失效线路后的版本")});
+  document.getElementById("subs").innerHTML=s;
+  var h="";
+  (st.lists||[]).forEach(function(l){
+    var c=l.counts||{},p=l.url?proxyOf(l.url):{reason:"单个源，没有列表地址"};
+    h+='<div class="card"><div class="title">'+esc(l.name)+(l.kind==="own"?'（我的源）':'')+'</div>';
+    if(l.url)h+='<div class="url">上游：'+esc(l.url)+'</div>'+btns(l.url,p.url,p.reason);
+    if(l.error)h+='<div class="err">'+esc(l.error)+'</div>';
+    h+='<div class="counts"><span>共 '+(l.total||0)+'</span><span class="ok">可播 '+(c.ok||0)+'</span><span class="unk">未验证 '+(c.unknown||0)+'</span><span class="dead">失效 '+(c.dead||0)+'</span></div>';
+    if(l.streams&&l.streams.length){
+      h+='<details><summary>查看每条线路</summary><table>';
+      l.streams.forEach(function(x){
+        var cls=x.status==="ok"?"ok":x.status==="dead"?"dead":"unk",lab=x.status==="ok"?"可播":x.status==="dead"?"失效":"未验证";
+        var info=x.status==="ok"?(speedTxt(x.speed)+(x.latency!=null?" · "+x.latency+"ms":"")+(x.resolution?" · "+x.resolution:"")):(x.note||"");
+        h+='<tr><td>'+esc(x.name)+'</td><td class="'+cls+'">'+lab+'</td><td>'+esc(info)+'</td><td><button data-c="'+esc(x.url)+'">复制</button></td></tr>';
+      });
+      h+='</table></details>';
+    }
+    h+='</div>';
+  });
+  document.getElementById("lists").innerHTML=h;
+}
+fetch("output/status.json?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(render).catch(function(){
+  document.getElementById("meta").textContent="还没有检测结果。第一次运行完成后（Actions 里的 update）这里会显示。";
+  document.getElementById("best").innerHTML='<div class="card"><div class="title">整合测速源</div><div class="url">第一次运行完成后才有内容</div>'+btns(raw("best.m3u"),cdn("best.m3u"))+'</div>';
+  document.getElementById("subs").innerHTML=subCard("只要测速通过的","ok-only.m3u","");
+});
+</script>
+</body>
+</html>

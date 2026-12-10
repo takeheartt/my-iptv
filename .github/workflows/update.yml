@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - sources.json
+      - blacklist.json
 permissions:
   contents: write
 jobs:

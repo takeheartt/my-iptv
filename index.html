@@ -27,6 +27,16 @@ button:disabled{opacity:.45;cursor:not-allowed}
 details{margin-top:8px}summary{cursor:pointer;font-size:13px;color:var(--accent)}
 table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
 td{padding:4px 2px;border-top:1px solid var(--border);vertical-align:top;word-break:break-all}
+.rules label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+.rules textarea,.rules input[type=password],.rules input[type=text]{width:100%;font:inherit;font-size:14px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
+.rules textarea{min-height:76px;resize:vertical}
+.rules .chk{font-weight:400;display:flex;gap:6px;align-items:flex-start}
+.hint{font-size:12px;color:var(--muted);margin-top:2px}
+button.danger{border-color:var(--dead);color:var(--dead)}
+button.sm{font-size:12px;padding:3px 8px}
+#dirty{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--border);padding:10px 16px;display:none;justify-content:center;gap:10px;align-items:center;z-index:5}
+#dirty.show{display:flex}
+#saveMsg{font-size:13px;margin-top:8px}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.show{opacity:1}
 </style>
@@ -35,6 +45,32 @@ td{padding:4px 2px;border-top:1px solid var(--border);vertical-align:top;word-br
 <main>
 <h1>我的 IPTV 订阅</h1>
 <div class="muted" id="meta">正在读取检测结果…</div>
+
+
+<h2>黑名单 / 白名单</h2>
+<div class="card rules">
+<div class="muted">命中黑名单的线路不检测、不放进任何订阅。每行写一条，包含这几个字就算命中，不分大小写；以 re: 开头的按正则。也可以在下面「各个源的检测结果」里，直接点线路旁边的「屏蔽」。</div>
+<label for="bl_names">屏蔽频道名（名字里有这些字就屏蔽）</label>
+<textarea id="bl_names" placeholder="比如：支持作者"></textarea>
+<label for="bl_urls">屏蔽地址（地址里有这些就屏蔽，可以写域名）</label>
+<textarea id="bl_urls" placeholder="比如：ad.example.com"></textarea>
+<label for="bl_groups">屏蔽分组（原列表的分组名）</label>
+<textarea id="bl_groups" placeholder="比如：购物"></textarea>
+<label for="bl_allow">白名单（频道名或地址命中就不屏蔽，优先于黑名单）</label>
+<textarea id="bl_allow" placeholder="比如：春晚"></textarea>
+<label class="chk"><input type="checkbox" id="bl_fake"> 自动屏蔽伪装：频道名是 CCTV、卫视等直播台，地址却是单个 mp4 视频文件</label>
+<label class="chk"><input type="checkbox" id="bl_stamp"> 自动去掉别人列表里的「更新时间」条目</label>
+<div class="btns" style="margin-top:12px"><button class="primary" id="btnSave">保存并重新生成</button><button id="btnReload">放弃修改</button><button id="btnCopyRules">复制规则（去 GitHub 手动改）</button></div>
+<div id="saveMsg" class="muted"></div>
+<details id="blockedBox"><summary>上次更新屏蔽了哪些</summary><div id="blockedList" class="muted">还没有记录</div></details>
+<details id="tokBox"><summary>GitHub 密钥（保存要用，只存在这台手机的浏览器里）</summary>
+<div class="hint">这个网页本身存不了东西，保存要通过你的 GitHub 账号写回仓库，所以需要一个只能改 my-iptv 的密钥。做法：打开 <a id="tokLink" target="_blank" rel="noopener">新建密钥页面</a> → Repository access 选 Only select repositories，勾 my-iptv → Permissions 里 Contents 选 Read and write → Expiration 按需要选 → Generate token，复制后粘到下面。</div>
+<label for="tok">密钥</label>
+<input type="password" id="tok" autocomplete="off" placeholder="github_pat_...">
+<div class="btns" style="margin-top:8px"><button id="btnTok">保存密钥</button><button class="danger" id="btnTokDel">删除密钥</button></div>
+<div id="tokMsg" class="hint"></div>
+</details>
+</div>
 
 <h2>整合测速源（每天更新）</h2>
 <div class="muted">把下面几个源合并、逐条测速，每个频道只留最快的 3 条线路，失效的已剔除。速度是在 GitHub 海外服务器上测的，只代表海外网速，不代表你家里的网络。</div>
@@ -48,6 +84,7 @@ td{padding:4px 2px;border-top:1px solid var(--border);vertical-align:top;word-br
 <div class="muted">可播 = 第一段视频数据能下载；未验证 = 海外测不通（可能只限国内网络，没删）；失效 = 404/域名不存在等，已剔除。</div>
 <div id="lists"></div>
 </main>
+<div id="dirty"><span>黑名单有修改还没保存</span><button class="primary" id="btnSave2">保存并重新生成</button></div>
 <div id="toast"></div>
 <script>
 var USER="takeheartt",REPO="my-iptv",BR="main";
@@ -108,7 +145,7 @@ function render(st){
       l.streams.forEach(function(x){
         var cls=x.status==="ok"?"ok":x.status==="dead"?"dead":"unk",lab=x.status==="ok"?"可播":x.status==="dead"?"失效":"未验证";
         var info=x.status==="ok"?(speedTxt(x.speed)+(x.latency!=null?" · "+x.latency+"ms":"")+(x.resolution?" · "+x.resolution:"")):(x.note||"");
-        h+='<tr><td>'+esc(x.name)+'</td><td class="'+cls+'">'+lab+'</td><td>'+esc(info)+'</td><td><button data-c="'+esc(x.url)+'">复制</button></td></tr>';
+        h+='<tr><td>'+esc(x.name)+'</td><td class="'+cls+'">'+lab+'</td><td>'+esc(info)+'</td><td><div class="btns"><button class="sm" data-c="'+esc(x.url)+'">复制</button><button class="sm danger" data-bu="'+esc(x.url)+'">屏蔽线路</button><button class="sm danger" data-bn="'+esc(x.name)+'">屏蔽频道名</button></div></td></tr>';
       });
       h+='</table></details>';
     }
@@ -116,7 +153,61 @@ function render(st){
   });
   document.getElementById("lists").innerHTML=h;
 }
-fetch("output/status.json?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(render).catch(function(){
+
+// ---------------- 黑名单 / 白名单 ----------------
+var API="https://api.github.com/repos/"+USER+"/"+REPO+"/contents/blacklist.json",TK="myiptv_token",bl=null,blSha=null,dirty=false;
+var DEF={comment:"黑名单：可以在网页 https://takeheartt.github.io/my-iptv/ 上直接修改。",names:[],urls:[],groups:[],allow:[],auto_fake_live:true,auto_stamp:true};
+document.getElementById("tokLink").href="https://github.com/settings/personal-access-tokens/new?name=my-iptv+blacklist&description="+encodeURIComponent("my-iptv 网页修改黑名单用")+"&expires_in=366&contents=write";
+function tok(){try{return localStorage.getItem(TK)||""}catch(e){return ""}}
+function b64e(s){return btoa(unescape(encodeURIComponent(s)))}
+function b64d(s){return decodeURIComponent(escape(atob(s.replace(/\s/g,""))))}
+function lines(id){return document.getElementById(id).value.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean).filter(function(x,i,a){return a.indexOf(x)===i})}
+function setLines(id,arr){document.getElementById(id).value=(arr||[]).join("\n")}
+function fill(b){bl=Object.assign({},DEF,b||{});setLines("bl_names",bl.names);setLines("bl_urls",bl.urls);setLines("bl_groups",bl.groups);setLines("bl_allow",bl.allow);
+  document.getElementById("bl_fake").checked=bl.auto_fake_live!==false;document.getElementById("bl_stamp").checked=bl.auto_stamp!==false;setDirty(false)}
+function collect(){var o=Object.assign({},bl||DEF);o.names=lines("bl_names");o.urls=lines("bl_urls");o.groups=lines("bl_groups");o.allow=lines("bl_allow");
+  o.auto_fake_live=document.getElementById("bl_fake").checked;o.auto_stamp=document.getElementById("bl_stamp").checked;return o}
+function setDirty(v){dirty=v;document.getElementById("dirty").classList.toggle("show",v)}
+function msg(t,cls){var e=document.getElementById("saveMsg");e.className=cls||"muted";e.innerHTML=t}
+function ghHeaders(){return {"Authorization":"Bearer "+tok(),"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}}
+function loadRules(){
+  msg("正在读取黑名单…");
+  var p=tok()?fetch(API+"?ref="+BR+"&t="+Date.now(),{headers:ghHeaders(),cache:"no-store"}).then(function(r){if(r.status===404)return null;if(!r.ok)throw r.status;return r.json()}).then(function(j){if(!j)return null;blSha=j.sha;return JSON.parse(b64d(j.content))})
+    :fetch("blacklist.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(r.status===404)return null;if(!r.ok)throw r.status;return r.json()});
+  return p.then(function(b){fill(b);msg(tok()?"已读取最新黑名单。":"已读取黑名单。要保存修改，先在下面填 GitHub 密钥。")})
+   .catch(function(e){if(!bl)fill(null);msg(e===401?"密钥无效或已过期，请重新填一个。":"读取黑名单失败（"+esc(e)+"），网络不通时可以稍后刷新再试。","err")});
+}
+function saveRules(){
+  if(!tok()){document.getElementById("tokBox").open=true;msg("还没有填 GitHub 密钥，填好后再点保存。","err");document.getElementById("tok").focus();return}
+  var o=collect(),body=JSON.stringify(o,null,2)+"\n";
+  msg("正在保存…");
+  fetch(API+"?ref="+BR+"&t="+Date.now(),{headers:ghHeaders(),cache:"no-store"}).then(function(r){if(r.status===404)return {};if(!r.ok)throw r.status;return r.json()})
+  .then(function(j){var d={message:"网页修改黑名单",content:b64e(body),branch:BR};if(j.sha)d.sha=j.sha;
+    return fetch(API,{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},ghHeaders()),body:JSON.stringify(d)})})
+  .then(function(r){if(!r.ok)throw r.status;return r.json()})
+  .then(function(j){blSha=j.content&&j.content.sha;bl=o;setDirty(false);
+    msg('已保存。GitHub 正在按新名单重新测速生成，大约 3 分钟后刷新本页看结果（<a target="_blank" rel="noopener" href="https://github.com/'+USER+'/'+REPO+'/actions">看进度</a>）。代理链接要等缓存更新，可能再晚一些。',"ok");toast("已保存")})
+  .catch(function(e){msg(e===401?"密钥无效或已过期，请重新填一个。":e===403||e===404?"密钥没有修改 my-iptv 的权限：建密钥时要勾 my-iptv，并把 Contents 设成 Read and write。":e===409||e===422?"保存冲突：可能刚被别处改过，先点「放弃修改」重新读取再改。":"保存失败（"+esc(e)+"），网络不通时可以稍后再试；修改还在页面上没丢。","err")});
+}
+function addLine(id,v){var a=lines(id);if(a.indexOf(v)<0){a.push(v);setLines(id,a);setDirty(true);toast("已加入，记得点保存")}else toast("已经在名单里了")}
+["bl_names","bl_urls","bl_groups","bl_allow"].forEach(function(id){document.getElementById(id).addEventListener("input",function(){setDirty(true)})});
+["bl_fake","bl_stamp"].forEach(function(id){document.getElementById(id).addEventListener("change",function(){setDirty(true)})});
+document.getElementById("btnSave").onclick=saveRules;document.getElementById("btnSave2").onclick=saveRules;
+document.getElementById("btnReload").onclick=function(){loadRules()};
+document.getElementById("btnCopyRules").onclick=function(){copy(JSON.stringify(collect(),null,2)+"\n");window.open("https://github.com/"+USER+"/"+REPO+"/edit/"+BR+"/blacklist.json","_blank");msg("规则已复制。在打开的 GitHub 页面里全选替换成复制的内容，再点 Commit changes。")};
+document.getElementById("btnTok").onclick=function(){var v=document.getElementById("tok").value.trim();if(!v){document.getElementById("tokMsg").textContent="先粘贴密钥。";return}
+  try{localStorage.setItem(TK,v)}catch(e){}document.getElementById("tok").value="";document.getElementById("tokMsg").textContent="正在检查密钥…";
+  fetch(API+"?ref="+BR,{headers:ghHeaders()}).then(function(r){document.getElementById("tokMsg").textContent=r.ok||r.status===404?"密钥可以用，已存在这台手机的浏览器里。":r.status===401?"密钥无效，请重新复制。":"密钥已存，但读取仓库返回 "+r.status+"，检查是否勾了 my-iptv。";if(r.ok&&!dirty)loadRules()})
+  .catch(function(){document.getElementById("tokMsg").textContent="密钥已存，但现在连不上 GitHub，稍后保存时再试。"})};
+document.getElementById("btnTokDel").onclick=function(){try{localStorage.removeItem(TK)}catch(e){}document.getElementById("tokMsg").textContent="已从这台手机删除。"};
+document.addEventListener("click",function(e){var b=e.target.closest("button[data-bu],button[data-bn],button[data-al]");if(!b)return;
+  if(b.hasAttribute("data-bu"))addLine("bl_urls",b.getAttribute("data-bu"));else if(b.hasAttribute("data-bn"))addLine("bl_names",b.getAttribute("data-bn"));else addLine("bl_allow",b.getAttribute("data-al"))});
+window.addEventListener("beforeunload",function(e){if(dirty){e.preventDefault();e.returnValue=""}});
+function renderBlocked(st){var b=st.blocked||[],e=document.getElementById("blockedList");if(!b.length){e.textContent=st.blocked?"上次更新没有屏蔽任何线路。":"还没有记录";return}
+  var h='<table><tr><td>频道</td><td>来源</td><td>原因</td><td></td></tr>';b.forEach(function(x){h+='<tr><td>'+esc(x.name)+'</td><td>'+esc(x.list)+'</td><td>'+esc(x.reason)+'</td><td><div class="btns"><button class="sm" data-c="'+esc(x.url)+'">复制</button><button class="sm" data-al="'+esc(x.url)+'">放回（加白名单）</button></div></td></tr>'});
+  e.innerHTML=h+'</table>';document.getElementById("blockedBox").querySelector("summary").textContent="上次更新屏蔽了 "+b.length+" 条（点开看）"}
+loadRules();
+fetch("output/status.json?t="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(st){render(st);renderBlocked(st)}).catch(function(){
   document.getElementById("meta").textContent="还没有检测结果。第一次运行完成后（Actions 里的 update）这里会显示。";
   document.getElementById("best").innerHTML='<div class="card"><div class="title">整合测速源</div><div class="url">第一次运行完成后才有内容</div>'+btns(raw("best.m3u"),cdn("best.m3u"))+'</div>';
   document.getElementById("subs").innerHTML=subCard("只要测速通过的","ok-only.m3u","");

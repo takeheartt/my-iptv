@@ -91,7 +91,7 @@ function bestCard(st){
 }
 function render(st){
   var t=st.totals||{};
-  document.getElementById("meta").innerHTML="最后更新："+esc(st.updated)+"（北京时间） · 整合后 "+esc(st.merged_channels)+" 个可播频道 · 共检测 "+esc(st.unique_streams)+' 条线路：<span class="ok">可播 '+(t.ok||0)+'</span> / <span class="unk">未验证 '+(t.unknown||0)+'</span> / <span class="dead">失效 '+(t.dead||0)+"</span>";
+  document.getElementById("meta").innerHTML="最后更新："+esc(st.updated)+"（北京时间） · 整合后 "+esc(st.merged_channels)+" 个可播频道 · 共检测 "+esc(st.unique_streams)+' 条线路：<span class="ok">可播 '+(t.ok||0)+'</span> / <span class="unk">未验证 '+(t.unknown||0)+'</span> / <span class="dead">失效 '+(t.dead||0)+"</span>"+(st.blocked_total?" · 黑名单屏蔽 "+esc(st.blocked_total)+" 条":"");
   document.getElementById("best").innerHTML=bestCard(st);
   var s=subCard("只要测速通过的","ok-only.m3u","和整合测速源一样，但不含「未验证(海外测不通)」分组");
   (st.lists||[]).forEach(function(l){s+=subCard("单个列表："+l.name,l.slug+".m3u","这个源去掉失效线路后的版本")});

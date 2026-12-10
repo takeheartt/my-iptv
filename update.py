@@ -16,6 +16,7 @@ from datetime import datetime, timedelta, timezone
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "output")
 SOURCES = os.environ.get("IPTV_SOURCES", os.path.join(ROOT, "sources.json"))
+BLACKLIST = os.environ.get("IPTV_BLACKLIST", os.path.join(ROOT, "blacklist.json"))
 TIMEOUT = float(os.environ.get("IPTV_TIMEOUT", "8"))
 WORKERS = int(os.environ.get("IPTV_WORKERS", "32"))
 TOTAL_CAP = float(os.environ.get("IPTV_TOTAL_CAP", str(25 * 60)))  # 秒
@@ -156,6 +157,62 @@ def parse_list(text):
                 if "://" in u:
                     items.append({"name": name.strip(), "group": group, "logo": "", "url": u})
     return items
+
+
+# ---------------- 黑名单 ----------------
+VIDEO_FILE = (".mp4", ".mkv", ".avi", ".mov", ".wmv", ".rmvb", ".m4v", ".webm")
+STAMP_NAME = re.compile(r"^\s*\d{4}[-/.年]\d{1,2}[-/.月]\d{1,2}日?(\s+\d{1,2}:\d{2}(:\d{2})?)?\s*$")
+LIVE_LIKE = re.compile(r"^(CCTV|CGTN|CETV|CHC)|卫视|凤凰|TVB|翡翠|明珠|东森|中天|纬来", re.I)
+
+
+def load_blacklist():
+    if not os.path.exists(BLACKLIST):
+        return {}
+    with open(BLACKLIST, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _match(rules, text):
+    """规则是普通文字时按「包含」匹配（不分大小写）；以 re: 开头时按正则匹配。"""
+    t = text or ""
+    for r in rules or []:
+        r = str(r).strip()
+        if not r:
+            continue
+        if r.startswith("re:"):
+            try:
+                if re.search(r[3:], t, re.I):
+                    return r
+            except re.error:
+                continue
+        elif r.lower() in t.lower():
+            return r
+    return None
+
+
+def blocked_reason(ch, bl):
+    """返回屏蔽原因；不屏蔽返回 None。"""
+    name, url, group = ch.get("name", ""), ch.get("url", ""), ch.get("group", "")
+    for r in bl.get("allow", []):  # 白名单：地址或频道名命中就不屏蔽
+        if _match([r], url) or _match([r], name):
+            return None
+    hit = _match(bl.get("names"), name)
+    if hit:
+        return "频道名命中「%s」" % hit
+    hit = _match(bl.get("urls"), url)
+    if hit:
+        return "地址命中「%s」" % hit
+    hit = _match(bl.get("groups"), group)
+    if hit:
+        return "分组命中「%s」" % hit
+    if bl.get("auto_stamp", True) and STAMP_NAME.match(name):
+        return "别人列表里的更新时间条目"
+    if bl.get("auto_fake_live", True):
+        path = urllib.parse.urlparse(url).path.lower()
+        key = norm_name(name)
+        if path.endswith(VIDEO_FILE) and LIVE_LIKE.search(key):
+            return "直播频道名却指向单个视频文件（疑似伪装广告）"
+    return None
 
 
 # ---------------- 检测 ----------------
@@ -371,6 +428,20 @@ def main():
                       "error": None, "channels": [{"name": s["name"], "group": s.get("group", ""),
                                                    "logo": s.get("logo", ""), "url": s["url"]} for s in own]})
 
+    bl = load_blacklist()
+    blocked = []
+    for l in lists:
+        kept = []
+        for ch in l["channels"]:
+            why = blocked_reason(ch, bl)
+            if why:
+                blocked.append({"list": l["name"], "name": ch["name"], "url": ch["url"], "reason": why})
+            else:
+                kept.append(ch)
+        l["blocked"] = len(l["channels"]) - len(kept)
+        l["channels"] = kept
+    print("[blacklist] 屏蔽 %d 条" % len(blocked), flush=True)
+
     urls = []
     for l in lists:
         for ch in l["channels"]:
@@ -406,7 +477,7 @@ def main():
         body = header() + stamp_entry(stamp, okc) + "".join(extinf(c, c.get("group") or group_of(norm_name(c["name"]))) for c in keep)
         write(os.path.join(OUT, l["slug"] + ".m3u"), body)
         status_lists.append({"name": l["name"], "slug": l["slug"], "url": l["url"], "kind": l["kind"],
-                             "error": l["error"], "total": len(chs), "counts": counts,
+                             "error": l["error"], "total": len(chs), "counts": counts, "blocked": l.get("blocked", 0),
                              "streams": [{k: c.get(k) for k in ("name", "url", "status", "speed", "latency", "resolution", "note")
                                           if c.get(k) not in (None, "")} for c in chs]})
 
@@ -424,12 +495,14 @@ def main():
         "unverified_channels": n_unk,
         "speed_note": "速度在 GitHub 海外服务器上测得（KB/s），反映海外网速，不代表家里网络",
         "best": summary,
+        "blocked_total": len(blocked),
+        "blocked": blocked,
         "totals": {s: sum(1 for r in results.values() if r["status"] == s) for s in ("ok", "unknown", "dead")},
         "lists": status_lists,
     }
     write(os.path.join(OUT, "status.json"), json.dumps(status, ensure_ascii=False, indent=1))
-    print("[done] %ds ok=%d unknown=%d dead=%d 整合频道=%d" % (
-        status["seconds"], status["totals"]["ok"], status["totals"]["unknown"], status["totals"]["dead"], n_ok))
+    print("[done] %ds ok=%d unknown=%d dead=%d 整合频道=%d 屏蔽=%d" % (
+        status["seconds"], status["totals"]["ok"], status["totals"]["unknown"], status["totals"]["dead"], n_ok, len(blocked)))
     return 0
 
 

@@ -8,6 +8,7 @@ on:
     paths:
       - sources.json
       - blacklist.json
+      - trigger/last.txt
 permissions:
   contents: write
 jobs:

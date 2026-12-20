@@ -14,7 +14,9 @@
     "捐赠",
     "telegram"
   ],
-  "urls": [],
+  "urls": [
+    "74.91.26.218"
+  ],
   "groups": [],
   "allow": [],
   "auto_fake_live": true,

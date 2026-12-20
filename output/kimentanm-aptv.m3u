@@ -1,5 +1,5 @@
 #EXTM3U x-tvg-url="https://live.fanmingming.cn/e.xml" url-tvg="https://live.fanmingming.cn/e.xml"
-#EXTINF:-1 tvg-id="2026-12-20 09:29:49" tvg-name="2026-12-20 09:29:49" group-title="🕘️更新时间",2026-12-20 09:29:49
+#EXTINF:-1 tvg-id="2026-12-21 07:28:45" tvg-name="2026-12-21 07:28:45" group-title="🕘️更新时间",2026-12-21 07:28:45
 https://english-livebkali.cgtn.com/live/encgtn_0.m3u8
 #EXTINF:-1 tvg-id="CGTN英语" tvg-name="CGTN英语" group-title="央视IPV4",CGTN英语
 https://english-livebkali.cgtn.com/live/encgtn_0.m3u8
@@ -191,3 +191,5 @@ https://alimov2.a.kwimgs.com/upic/2022/02/01/11/BMjAyMjAyMDExMTEwMjNfNDAzMDAxOTl
 https://p2.bdstatic.com/rtmp.liveshow.lss-user.baidubce.com/live/stream_bduid_6488563992_8982723413/merged_1707497046297_88536_25144_41936.m3u8
 #EXTINF:-1 tvg-id="春晚2025" tvg-name="春晚2025" group-title="历年春晚",春晚2025
 https://res.cctvnews.cctv.com/video/3005/record/cctv/merge1/133396667284143308839013005/8fbd6180bdef4da19f6155cf6b4652e1-4.m3u8
+#EXTINF:-1 tvg-id="春晚2026" tvg-name="春晚2026" group-title="历年春晚",春晚2026
+https://v.lzcdn28.com/20260217/8616_1de9f6e5/index.m3u8

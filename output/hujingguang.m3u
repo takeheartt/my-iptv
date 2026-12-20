@@ -1,5 +1,5 @@
 #EXTM3U x-tvg-url="https://live.fanmingming.cn/e.xml" url-tvg="https://live.fanmingming.cn/e.xml"
-#EXTINF:-1 tvg-id="2026-12-20 07:28:43" tvg-name="2026-12-20 07:28:43" tvg-logo="https://i.imgur.com/ykPNNwQ.png" group-title="🕘️更新时间",2026-12-20 07:28:43
+#EXTINF:-1 tvg-id="2026-12-20 08:51:01" tvg-name="2026-12-20 08:51:01" tvg-logo="https://i.imgur.com/ykPNNwQ.png" group-title="🕘️更新时间",2026-12-20 08:51:01
 https://cdn-apse1-prod.tsv2.amagi.tv/linear/amg01076-lightningintern-petclub-samsungnz/playlist.m3u8
 #EXTINF:-1 tvg-id="湖南娱乐频道" tvg-name="湖南娱乐频道" tvg-logo="http://tv.haoqu99.com/d/file/2015/0417/20150417125630263.jpg" group-title="湖南台",湖南娱乐频道
 http://phoneqq.qing.mgtv.com/nn_live/nn_x64/Y2hzPSZkZWY9MSZ1aXA9MTA2LjE0LjM4LjU1JnRlcm09NSZtYWNpZD02ODZlOGNmOGM4OGU3N2VjOWEwNzkzMjg5ZjUzNDg0MmFiZWM0ZjNjJnFpZD0mcmF1dGhfZW5hYmxlPW9uJmNkbmV4X2lkPXFxX3Bob25lX2xpdmUmZXM9MTc5NzcxNDAyMiZ1dWlkPWZkYjczMWEwODRmNzQ1NzNhOGZkYzRjNWZiOTljMWVkJnM9NGZkM2Q1ODcxNzZkZGU3YTg2MmNiMzBiZDJhMjBjOTAmdWlkPSZuZHY9aW9zLTYuNS4wJnY9MiZhcz0wJl9jYXJDb2RlPTA,/HNYLMPP360.m3u8
@@ -89,5 +89,7 @@ http://playtv-live.ifeng.com/live/06OLEGEGM4G_audio.m3u8
 https://hwapi.yntv.net/ew265l/z1z6s5.m3u8
 #EXTINF:-1 tvg-id="河南卫视" tvg-name="河南卫视" tvg-logo="https://live.fanmingming.com/tv/河南卫视.png" group-title="卫视台",河南卫视
 http://tvcdn.stream3.hndt.com/tv/65c4a6d5017e1000b2b6ea2500000000_transios/playlist.m3u8?wsSecret=915a6fa3e3b5ce9d6927ddb323c439cd&wsTime=1797700118
+#EXTINF:-1 tvg-id="陕西卫视" tvg-name="陕西卫视" tvg-logo="https://live.fanmingming.com/tv/陕西卫视.png" group-title="卫视台",陕西卫视
+http://stream.snrtv.com/sxbc-star-rtzFKL.m3u8
 #EXTINF:-1 tvg-id="三沙卫视" tvg-name="三沙卫视" tvg-logo="https://live.fanmingming.com/tv/三沙卫视.png" group-title="卫视台",三沙卫视
 https://srs.ssws.tv/video/sstv-10/index.m3u8

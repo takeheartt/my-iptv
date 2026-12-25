@@ -1,5 +1,5 @@
 #EXTM3U x-tvg-url="https://live.fanmingming.cn/e.xml" url-tvg="https://live.fanmingming.cn/e.xml"
-#EXTINF:-1 tvg-id="2026-12-25 10:38:35" tvg-name="2026-12-25 10:38:35" tvg-logo="https://i.imgur.com/zagVLQH.png" group-title="🕘️更新时间",2026-12-25 10:38:35
+#EXTINF:-1 tvg-id="2026-12-25 10:49:19" tvg-name="2026-12-25 10:49:19" tvg-logo="https://i.imgur.com/zagVLQH.png" group-title="🕘️更新时间",2026-12-25 10:49:19
 https://mediaserver.abnvideos.com/streams/abnchina.m3u8
 #EXTINF:-1 tvg-id="ABN China (720p)" tvg-name="ABN China (720p)" tvg-logo="https://i.imgur.com/zagVLQH.png" group-title="Religious",ABN China (720p)
 https://mediaserver.abnvideos.com/streams/abnchina.m3u8
@@ -19,8 +19,6 @@ http://go.bkpcp.top/mg/bjws
 http://112.25.48.68/live/program/live/btws/1300000/mnf.m3u8
 #EXTINF:-1 tvg-id="BRTV Kaku Childrens Channel (1080p)" tvg-name="BRTV Kaku Childrens Channel (1080p)" tvg-logo="https://i.imgur.com/t8X4wPZ.png" group-title="Kids",BRTV Kaku Childrens Channel (1080p)
 http://221.120.140.115:8000/play/a01f
-#EXTINF:-1 tvg-id="CCTV+ 1 (600p) [Not 24/7]" tvg-name="CCTV+ 1 (600p) [Not 24/7]" tvg-logo="https://i.imgur.com/U8d4Is6.png" group-title="News",CCTV+ 1 (600p) [Not 24/7]
-https://cd-live-stream.news.cctvplus.com/live/smil:CHANNEL1.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="CCTV+ 2 (600p) [Not 24/7]" tvg-name="CCTV+ 2 (600p) [Not 24/7]" tvg-logo="https://i.imgur.com/qSg862A.png" group-title="News",CCTV+ 2 (600p) [Not 24/7]
 https://cd-live-stream.news.cctvplus.com/live/smil:CHANNEL2.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="CCTV-6 [Geo-blocked]" tvg-name="CCTV-6 [Geo-blocked]" tvg-logo="https://i.imgur.com/rFiaef7.png" group-title="Movies",CCTV-6 [Geo-blocked]
@@ -109,6 +107,8 @@ https://tencentplaybusiness.gztv.com/live/zonghes.m3u8
 https://gc6b9g2jvpee.gzstv.com/live/20261203zbtest_4K.m3u8
 #EXTINF:-1 tvg-id="Harbin Movie Channel" tvg-name="Harbin Movie Channel" tvg-logo="https://www.tvchinese.net/uploads/tv/haerbin.jpg" group-title="Movies",Harbin Movie Channel
 http://livenew.bingchengxinwen.cn/yspd_sd/sd/live.m3u8
+#EXTINF:-1 tvg-id="Hebei TV (540p)" tvg-name="Hebei TV (540p)" tvg-logo="https://i.imgur.com/Z5Ppzbi.png" group-title="General",Hebei TV (540p)
+https://restream.pdtvhd.com/memfs/1db8c005-9365-4b32-94a4-3736987b5646.m3u8
 #EXTINF:-1 tvg-id="Hebi News Channel (480p) [Not 24/7]" tvg-name="Hebi News Channel (480p) [Not 24/7]" tvg-logo="https://i.imgur.com/Osw5yRW.png" group-title="News",Hebi News Channel (480p) [Not 24/7]
 http://pili-live-hls.hebitv.com/hebi/hebi.m3u8
 #EXTINF:-1 tvg-id="Heilongjiang TV (1080p)" tvg-name="Heilongjiang TV (1080p)" tvg-logo="https://i.imgur.com/9fj1uba.png" group-title="General",Heilongjiang TV (1080p)

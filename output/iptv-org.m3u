@@ -1,5 +1,5 @@
 #EXTM3U x-tvg-url="https://live.fanmingming.cn/e.xml" url-tvg="https://live.fanmingming.cn/e.xml"
-#EXTINF:-1 tvg-id="2026-12-30 07:34:38" tvg-name="2026-12-30 07:34:38" tvg-logo="https://i.imgur.com/zagVLQH.png" group-title="🕘️更新时间",2026-12-30 07:34:38
+#EXTINF:-1 tvg-id="2026-12-30 10:45:18" tvg-name="2026-12-30 10:45:18" tvg-logo="https://i.imgur.com/zagVLQH.png" group-title="🕘️更新时间",2026-12-30 10:45:18
 https://mediaserver.abnvideos.com/streams/abnchina.m3u8
 #EXTINF:-1 tvg-id="ABN China (720p)" tvg-name="ABN China (720p)" tvg-logo="https://i.imgur.com/zagVLQH.png" group-title="Religious",ABN China (720p)
 https://mediaserver.abnvideos.com/streams/abnchina.m3u8
@@ -113,8 +113,6 @@ http://livenew.bingchengxinwen.cn/xwzh_sd/sd/live.m3u8
 http://livenew.bingchengxinwen.cn/shpd_sd/sd/live.m3u8
 #EXTINF:-1 tvg-id="Harbin Movie Channel" tvg-name="Harbin Movie Channel" tvg-logo="https://www.tvchinese.net/uploads/tv/haerbin.jpg" group-title="Movies",Harbin Movie Channel
 http://livenew.bingchengxinwen.cn/yspd_sd/sd/live.m3u8
-#EXTINF:-1 tvg-id="Hebei TV (540p)" tvg-name="Hebei TV (540p)" tvg-logo="https://i.imgur.com/Z5Ppzbi.png" group-title="General",Hebei TV (540p)
-https://restream.pdtvhd.com/memfs/1db8c005-9365-4b32-94a4-3736987b5646.m3u8
 #EXTINF:-1 tvg-id="Hebi News Channel (480p) [Not 24/7]" tvg-name="Hebi News Channel (480p) [Not 24/7]" tvg-logo="https://i.imgur.com/Osw5yRW.png" group-title="News",Hebi News Channel (480p) [Not 24/7]
 http://pili-live-hls.hebitv.com/hebi/hebi.m3u8
 #EXTINF:-1 tvg-id="Heilongjiang TV (1080p)" tvg-name="Heilongjiang TV (1080p)" tvg-logo="https://i.imgur.com/9fj1uba.png" group-title="General",Heilongjiang TV (1080p)
